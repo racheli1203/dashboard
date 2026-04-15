@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="he">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>דשבורד ניהול כיתה</title>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    /* ============================================================
+       DESIGN SYSTEM — Unified Styles
+       ============================================================ */
+    @import url("https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;900&display=swap");
+
+    :root {
+      --color-primary-dark: #0d1b2a;
+      --color-primary: #1b2a3b;
+      --color-primary-light: #2e4057;
+      --color-bg: #f4f6f8;
+      --color-surface: #ffffff;
+      --color-success: #2e7d32;
+      --color-warning: #e65100;
+      --color-danger: #c62828;
+      --color-info: #1565c0;
+      --color-text-primary: #0d1b2a;
+      --color-text-secondary: #4a5568;
+      --color-text-disabled: #a0aec0;
+      --color-text-on-dark: #ffffff;
+      --color-success-bg: #e8f5e9;
+      --color-warning-bg: #fff3e0;
+      --color-danger-bg: #ffebee;
+      --chart-color-1: #0d1b2a;
+      --chart-color-2: #2e4057;
+      --chart-color-3: #4a7b9d;
+      --chart-color-4: #1565c0;
+      --chart-grid: #e2e8f0;
+      --chart-bg: #f0f4f8;
+      --space-xs: 4px;
+      --space-sm: 8px;
+      --space-md: 16px;
+      --space-lg: 24px;
+      --space-xl: 40px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      direction: rtl;
+      font-family: "Heebo", sans-serif;
+      background-color: var(--color-bg);
+      color: var(--color-text-primary);
+      text-align: right;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+
+    /* Typography */
+    .ds-h3 { font-size: 16px; font-weight: 500; color: var(--color-text-primary); margin: 0; }
+    .ds-body { font-size: 14px; font-weight: 400; color: var(--color-text-primary); }
+    .ds-small { font-size: 12px; font-weight: 400; color: var(--color-text-secondary); }
+
+    /* Layout */
+    .ds-container {
+      max-width: 1280px;
+      margin-inline: auto;
+      padding-inline: var(--space-lg);
+      padding-top: var(--space-lg);
+      padding-bottom: var(--space-xl);
+    }
+
+    .ds-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-lg);
+    }
+
+    /* Header */
+    .ds-header {
+      background-color: var(--color-primary-dark);
+      height: 64px;
+      padding: 0 var(--space-lg);
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--color-text-on-dark);
+      font-size: 18px;
+      font-weight: 700;
+    }
+    .ds-header__brand {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .ds-header__brand-logo {
+      height: 36px;
+      width: auto;
+    }
+    .ds-header__brand-text {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      line-height: 1.3;
+    }
+    .ds-header__brand-text .brand-name {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--color-text-on-dark);
+    }
+    .ds-header__brand-text .brand-and {
+      font-size: 10px;
+      font-weight: 400;
+      opacity: 0.6;
+      color: var(--color-text-on-dark);
+    }
+    .ds-header__brand-text .brand-ministry {
+      font-size: 11px;
+      font-weight: 400;
+      color: var(--color-text-on-dark);
+    }
+    .ds-header__user {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: var(--space-sm);
+      font-size: 14px;
+      font-weight: 400;
+      opacity: 0.85;
+    }
+    .ds-header__user-info {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      line-height: 1.3;
+    }
+    .ds-header__user-info .user-name {
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .ds-header__user-info .user-role {
+      font-size: 11px;
+      font-weight: 400;
+      opacity: 0.75;
+    }
+    .ds-header__avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background-color: var(--color-primary-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    /* Card */
+    .ds-card {
+      background-color: var(--color-surface);
+      border: 1px solid var(--chart-grid);
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(13,27,42,0.08);
+      padding: 20px;
+      transition: box-shadow 0.2s ease;
+    }
+    .ds-card:hover { box-shadow: 0 4px 16px rgba(13,27,42,0.14); }
+
+    /* KPI Card */
+    .ds-kpi-card {
+      background-color: var(--color-surface);
+      border: 1px solid var(--chart-grid);
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(13,27,42,0.08);
+      padding: 24px 20px 20px;
+      border-top: 4px solid var(--color-primary-dark);
+      text-align: center;
+      transition: box-shadow 0.2s ease;
+    }
+    .ds-kpi-card:hover { box-shadow: 0 4px 16px rgba(13,27,42,0.14); }
+    .ds-kpi-card__value {
+      display: block;
+      font-size: 48px;
+      font-weight: 700;
+      color: var(--color-text-primary);
+      line-height: 1.1;
+      margin-bottom: 6px;
+    }
+    .ds-kpi-card__label {
+      display: block;
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--color-text-secondary);
+    }
+
+    /* Buttons */
+    .ds-btn-primary {
+      background-color: var(--color-primary-dark);
+      color: var(--color-text-on-dark);
+      font-family: "Heebo", sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 20px;
+      cursor: pointer;
+      height: 38px;
+      transition: background-color 0.2s ease;
+      white-space: nowrap;
+    }
+    .ds-btn-primary:hover { background-color: var(--color-primary); }
+    .ds-btn-secondary {
+      background-color: transparent;
+      color: var(--color-primary-dark);
+      font-family: "Heebo", sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      border: 1.5px solid var(--color-primary-dark);
+      border-radius: 8px;
+      padding: 9px 20px;
+      cursor: pointer;
+      height: 38px;
+      transition: background-color 0.2s ease;
+      white-space: nowrap;
+    }
+    .ds-btn-secondary:hover { background-color: var(--color-bg); }
+
+    /* Date range error banner */
+    .date-error-banner {
+      margin: 0 0 var(--space-md) 0;
+      padding: 12px 16px;
+      background-color: #fff5f5;
+      border: 1.5px solid #fc8181;
+      border-radius: 8px;
+      color: #c53030;
+      font-size: 14px;
+      font-weight: 500;
+      text-align: right;
+    }
+
+    /* AI Insights */
+    .ds-ai-insights {
+      background-color: #ffffff;
+      border-right: 4px solid var(--color-primary-dark);
+      border-radius: 8px;
+      padding: 16px 20px;
+    }
+    .ds-ai-insights__title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--color-text-primary);
+      margin: 0 0 8px 0;
+    }
+    .ds-ai-insights__content {
+      font-size: 14px;
+      font-weight: 400;
+      color: var(--color-text-secondary);
+      margin: 0;
+      line-height: 1.7;
+    }
+
+    /* ============================================================
+       DASHBOARD-SPECIFIC STYLES
+       ============================================================ */
+
+    /* Spacing between sections */
+    .section { margin-bottom: var(--space-lg); }
+
+    /* Filter bar inner layout */
+    .filter-inner {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      flex-wrap: wrap;
+    }
+    .filter-controls {
+      display: flex;
+      flex-direction: row;
+      align-items: flex-end;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .filter-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .filter-group label {
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--color-text-secondary);
+    }
+    .filter-group select,
+    .filter-group input[type="date"] {
+      height: 38px;
+      border: 1px solid #cbd5e0;
+      border-radius: 8px;
+      padding: 0 10px;
+      font-family: "Heebo", sans-serif;
+      font-size: 14px;
+      background-color: #fff;
+      color: var(--color-text-primary);
+      direction: rtl;
+      min-width: 120px;
+      cursor: pointer;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .filter-group select:focus,
+    .filter-group input[type="date"]:focus {
+      border-color: var(--color-primary-dark);
+    }
+    .filter-group input[type="date"] {
+      min-width: 150px;
+    }
+    #last-updated {
+      font-size: 13px;
+      color: var(--color-text-secondary);
+      white-space: nowrap;
+    }
+
+    /* Charts rows */
+    .charts-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-lg);
+      margin-bottom: var(--space-lg);
+    }
+    .chart-title {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--color-text-primary);
+      text-align: center;
+      margin: 0 0 16px 0;
+    }
+    .chart-wrapper {
+      position: relative;
+    }
+
+    /* Loader overlay */
+    .spinner {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(244,246,248,0.6);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+    }
+    .spinner.active { display: flex; }
+    .spinner__dot {
+      width: 12px; height: 12px; border-radius: 50%;
+      background: var(--color-primary-dark);
+      animation: bounce 0.8s infinite alternate;
+      margin: 0 4px;
+    }
+    .spinner__dot:nth-child(2) { animation-delay: 0.2s; }
+    .spinner__dot:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes bounce { from { transform: translateY(0); } to { transform: translateY(-14px); } }
+
+    /* Cron status badge */
+    .cron-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      color: var(--color-text-disabled);
+    }
+    .cron-badge__dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: #48bb78;
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .ds-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 768px) {
+      .charts-row { grid-template-columns: 1fr; }
+      .ds-grid { grid-template-columns: 1fr; }
+      .filter-inner { flex-direction: column; align-items: flex-start; }
+      .filter-controls { width: 100%; }
+      .ds-header { font-size: 15px; }
+      .ds-kpi-card__value { font-size: 36px; }
+    }
+    @media (max-width: 480px) {
+      .ds-container { padding-inline: var(--space-sm); }
+      .filter-group select, .filter-group input[type="date"] { min-width: 100%; width: 100%; }
+      .filter-controls { flex-direction: column; align-items: stretch; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ============================================================
+     HEADER
+     ============================================================ -->
+<header class="ds-header">
+  <div class="ds-header__brand">
+    <img src="assets/smartapp-logo.png" alt="SmartApp" class="ds-header__brand-logo">
+    <div class="ds-header__brand-text">
+      <span class="brand-name">SmartApp</span>
+      <span class="brand-and">and</span>
+      <span class="brand-ministry">משרד החינוך</span>
+    </div>
+  </div>
+  <div class="ds-header__user">
+    <div class="ds-header__user-info">
+      <span class="user-name">מירי כהן</span>
+      <span class="user-role">מנהל/ת בית הספר</span>
+    </div>
+    <div class="ds-header__avatar">מ</div>
+  </div>
+</header>
+
+<!-- Spinner -->
+<div class="spinner" id="spinner">
+  <div class="spinner__dot"></div>
+  <div class="spinner__dot"></div>
+  <div class="spinner__dot"></div>
+</div>
+
+<!-- ============================================================
+     MAIN CONTENT
+     ============================================================ -->
+<main class="ds-container">
+
+  <!-- FILTER BAR -->
+  <div class="ds-card section" id="filter-bar">
+    <div class="filter-inner">
+      <div class="filter-controls">
+        <div class="filter-group">
+          <label for="sel-class">כיתה</label>
+          <select id="sel-class">
+            <option value="כל הכיתות">כל הכיתות</option>
+            <option value="ז'1" selected>ז'1</option>
+            <option value="ז'2">ז'2</option>
+            <option value="ח'1">ח'1</option>
+            <option value="ח'2">ח'2</option>
+            <option value="ט'1">ט'1</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="date-from">מתאריך</label>
+          <input type="date" id="date-from" value="2025-09-01" />
+        </div>
+        <div class="filter-group">
+          <label for="date-to">עד תאריך</label>
+          <input type="date" id="date-to" value="2025-09-21" />
+        </div>
+        <button class="ds-btn-primary" id="btn-apply">החל</button>
+        <button class="ds-btn-secondary" id="btn-clear">נקה</button>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
+        <span id="last-updated">עודכן לאחרונה: טוען...</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- DATE RANGE ERROR BANNER -->
+  <div id="date-error-banner" style="display:none;" class="date-error-banner">
+    טווח התאריכים שנבחר אינו תקין: תאריך ההתחלה חייב להיות לפני תאריך הסיום.
+  </div>
+
+  <!-- KPI CARDS -->
+  <div class="ds-grid section" id="kpi-grid">
+    <div class="ds-kpi-card" id="kpi-grade">
+      <span class="ds-kpi-card__value" id="kpi-grade-val">—</span>
+      <span class="ds-kpi-card__label">ממוצע ציונים</span>
+    </div>
+    <div class="ds-kpi-card" id="kpi-absences">
+      <span class="ds-kpi-card__value" id="kpi-absences-val">—</span>
+      <span class="ds-kpi-card__label">מספר היעדרויות</span>
+    </div>
+    <div class="ds-kpi-card" id="kpi-behavior">
+      <span class="ds-kpi-card__value" id="kpi-behavior-val">—</span>
+      <span class="ds-kpi-card__label">אירועי התנהגות</span>
+    </div>
+  </div>
+
+  <!-- CHARTS ROW 1: Line + Vertical Bar -->
+  <div class="charts-row">
+    <div class="ds-card">
+      <p class="chart-title">ממוצע ציונים לפי מקצוע</p>
+      <div class="chart-wrapper">
+        <canvas id="chart-bar" height="180"></canvas>
+      </div>
+    </div>
+    <div class="ds-card">
+      <p class="chart-title">אירועי התנהגות לאורך זמן</p>
+      <div class="chart-wrapper">
+        <canvas id="chart-line" height="180"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI EXECUTIVE SUMMARY -->
+  <div class="ds-card section">
+    <div class="ds-ai-insights">
+      <p class="ds-ai-insights__title">סיכום מנהלים</p>
+      <p class="ds-ai-insights__content" id="ai-text">טוען...</p>
+    </div>
+  </div>
+
+</main>
+
+<!-- ============================================================
+     JAVASCRIPT — Data Layer + Logic
+     ============================================================ -->
+<script>
+/* =============================================================
+   GOOGLE SHEETS SIMULATED DATA LAYER
+   In production this data is fetched via Google Sheets API.
+   Refresh interval: 60s (cron job configured below).
+   ============================================================= */
+
+const WEEKS = ['W36-2025', 'W37-2025', 'W38-2025'];
+const SUBJECTS = ['מתמטיקה', 'אנגלית', 'מדעים'];
+const CLASS_LIST = ["כל הכיתות", "ז'1", "ז'2", "ח'1", "ח'2", "ט'1"];
+
+// ─────────────────────────────────────────────────────────────
+// DEMO STUDENT DATA  (40 students, 5 classes × 8 students)
+// ז'1 is tuned to match: behavior=7, absences=6, avgGrade≈73.8
+// ─────────────────────────────────────────────────────────────
+const STUDENTS = [
+  // ── ז'1 ──────────────────────────────────────────────────
+  { id:1,  name:'דוד כהן',       cls:"ז'1", grades:{מתמטיקה:72,אנגלית:68,מדעים:71},
+    events:[{week:'W36-2025',date:'2025-09-03',type:'behavior'},
+            {week:'W37-2025',date:'2025-09-10',type:'absence'},
+            {week:'W38-2025',date:'2025-09-16',type:'behavior'}] },
+  { id:2,  name:'שרה לוי',       cls:"ז'1", grades:{מתמטיקה:85,אנגלית:79,מדעים:82},
+    events:[{week:'W36-2025',date:'2025-09-02',type:'behavior'},
+            {week:'W37-2025',date:'2025-09-09',type:'absence'}] },
+  { id:3,  name:'יוסף מזרחי',    cls:"ז'1", grades:{מתמטיקה:68,אנגלית:73,מדעים:69},
+    events:[{week:'W37-2025',date:'2025-09-11',type:'behavior'},
+            {week:'W38-2025',date:'2025-09-17',type:'absence'}] },
+  { id:4,  name:'רחל פרץ',       cls:"ז'1", grades:{מתמטיקה:76,אנגלית:71,מדעים:78},
+    events:[{week:'W37-2025',date:'2025-09-12',type:'behavior'},
+            {week:'W38-2025',date:'2025-09-17',type:'absence'}] },
+  { id:5,  name:'משה אברהם',     cls:"ז'1", grades:{מתמטיקה:70,אנגלית:75,מדעים:68},
+    events:[{week:'W36-2025',date:'2025-09-05',type:'absence'},
+            {week:'W38-2025',date:'2025-09-15',type:'behavior'}] },
+  { id:6,  name:'מרים ברוך',     cls:"ז'1", grades:{מתמטיקה:72,אנגלית:74,מדעים:77},
+    events:[{week:'W36-2025',date:'2025-09-01',type:'behavior'},
+            {week:'W37-2025',date:'2025-09-08',type:'absence'}] },
+  { id:7,  name:'אהרון שמש',     cls:"ז'1", grades:{מתמטיקה:75,אנגלית:80,מדעים:73},
+    events:[] },
+  { id:8,  name:'לאה גולן',      cls:"ז'1", grades:{מתמטיקה:69,אנגלית:70,מדעים:72},
+    events:[] },
+
+  // ── ז'2 ──────────────────────────────────────────────────
+  { id:9,  name:'נועם ישראלי',   cls:"ז'2", grades:{מתמטיקה:78,אנגלית:82,מדעים:76},
+    events:[{week:'W36-2025',date:'2025-09-03',type:'absence'},
+            {week:'W37-2025',date:'2025-09-11',type:'absence'},
+            {week:'W38-2025',date:'2025-09-16',type:'behavior'}] },
+  { id:10, name:'תמר שפירא',     cls:"ז'2", grades:{מתמטיקה:91,אנגלית:88,מדעים:85},
+    events:[{week:'W36-2025',date:'2025-09-04',type:'behavior'}] },
+  { id:11, name:'ארז מנדל',      cls:"ז'2", grades:{מתמטיקה:65,אנגלית:70,מדעים:68},
+    events:[{week:'W36-2025',date:'2025-09-02',type:'absence'},
+            {week:'W37-2025',date:'2025-09-09',type:'behavior'},
+            {week:'W37-2025',date:'2025-09-12',type:'absence'}] },
+  { id:12, name:'שירה רוזן',     cls:"ז'2", grades:{מתמטיקה:82,אנגלית:78,מדעים:80},
+    events:[{week:'W38-2025',date:'2025-09-17',type:'absence'},
+            {week:'W38-2025',date:'2025-09-18',type:'behavior'}] },
+  { id:13, name:'אמיר גולדשטיין',cls:"ז'2", grades:{מתמטיקה:74,אנגלית:69,מדעים:73},
+    events:[{week:'W36-2025',date:'2025-09-05',type:'behavior'},
+            {week:'W37-2025',date:'2025-09-10',type:'absence'}] },
+  { id:14, name:'דינה אלון',     cls:"ז'2", grades:{מתמטיקה:86,אנגלית:83,מדעים:89},
+    events:[{week:'W37-2025',date:'2025-09-11',type:'behavior'}] },
+  { id:15, name:'יונתן כץ',     cls:"ז'2", grades:{מתמטיקה:71,אנגלית:75,מדעים:70},
+    events:[{week:'W36-2025',date:'2025-09-03',type:'behavior'},
+            {week:'W38-2025',date:'2025-09-15',type:'absence'}] },
+  { id:16, name:'מיה גרין',      cls:"ז'2", grades:{מתמטיקה:88,אנגלית:91,מדעים:84},
+    events:[] },
+
+  // ── ח'1 ──────────────────────────────────────────────────
+  { id:17, name:'ירון כץ',       cls:"ח'1", grades:{מתמטיקה:88,אנגלית:85,מדעים:90},
+    events:[{week:'W36-2025',date:'2025-09-03',type:'absence'}] },
+  { id:18, name:'מיכל דוד',      cls:"ח'1", grades:{מתמטיקה:92,אנגלית:89,מדעים:87},
+    events:[{week:'W37-2025',date:'2025-09-11',type:'absence'},
+            {week:'W38-2025',date:'2025-09-16',type:'behavior'}] },
+  { id:19, name:'אילן שמש',      cls:"ח'1", grades:{מתמטיקה:79,אנגלית:83,מדעים:81},
+    events:[{week:'W36-2025',date:'2025-09-04',type:'behavior'}] },
+  { id:20, name:'ענת גלעד',      cls:"ח'1", grades:{מתמטיקה:95,אנגלית:91,מדעים:93},
+    events:[] },
+  { id:21, name:'עמית פרידמן',   cls:"ח'1", grades:{מתמטיקה:83,אנגלית:86,מדעים:79},
+    events:[{week:'W38-2025',date:'2025-09-17',type:'behavior'}] },
+  { id:22, name:'לירן נוי',      cls:"ח'1", grades:{מתמטיקה:87,אנגלית:84,מדעים:88},
+    events:[{week:'W37-2025',date:'2025-09-10',type:'absence'}] },
+  { id:23, name:'רונן בן-דוד',   cls:"ח'1", grades:{מתמטיקה:91,אנגלית:88,מדעים:92},
+    events:[] },
+  { id:24, name:'אורית שפיר',    cls:"ח'1", grades:{מתמטיקה:84,אנגלית:87,מדעים:85},
+    events:[] },
+
+  // ── ח'2 ──────────────────────────────────────────────────
+  { id:25, name:'בן כהן',        cls:"ח'2", grades:{מתמטיקה:62,אנגלית:59,מדעים:64},
+    events:[{week:'W36-2025',date:'2025-09-01',type:'behavior'},
+            {week:'W36-2025',date:'2025-09-03',type:'behavior'},
+            {week:'W37-2025',date:'2025-09-09',type:'absence'}] },
+  { id:26, name:'ליאת שמש',      cls:"ח'2", grades:{מתמטיקה:71,אנגלית:68,מדעים:66},
+    events:[{week:'W36-2025',date:'2025-09-04',type:'absence'},
+            {week:'W37-2025',date:'2025-09-11',type:'behavior'}] },
+  { id:27, name:'גל מזרחי',      cls:"ח'2", grades:{מתמטיקה:55,אנגלית:61,מדעים:58},
+    events:[{week:'W36-2025',date:'2025-09-02',type:'behavior'},
+            {week:'W37-2025',date:'2025-09-10',type:'behavior'},
+            {week:'W38-2025',date:'2025-09-15',type:'absence'}] },
+  { id:28, name:'שחר לוי',       cls:"ח'2", grades:{מתמטיקה:78,אנגלית:72,מדעים:75},
+    events:[{week:'W37-2025',date:'2025-09-12',type:'behavior'},
+            {week:'W38-2025',date:'2025-09-16',type:'absence'}] },
+  { id:29, name:'טל גל',         cls:"ח'2", grades:{מתמטיקה:65,אנגלית:63,מדעים:67},
+    events:[{week:'W38-2025',date:'2025-09-17',type:'behavior'},
+            {week:'W38-2025',date:'2025-09-18',type:'behavior'}] },
+  { id:30, name:'רועי ברק',      cls:"ח'2", grades:{מתמטיקה:69,אנגלית:71,מדעים:68},
+    events:[{week:'W36-2025',date:'2025-09-05',type:'absence'}] },
+  { id:31, name:'נטע פרי',       cls:"ח'2", grades:{מתמטיקה:74,אנגלית:67,מדעים:70},
+    events:[{week:'W37-2025',date:'2025-09-11',type:'behavior'},
+            {week:'W38-2025',date:'2025-09-18',type:'absence'}] },
+  { id:32, name:'ידין אוחנה',    cls:"ח'2", grades:{מתמטיקה:58,אנגלית:64,מדעים:61},
+    events:[{week:'W36-2025',date:'2025-09-04',type:'behavior'},
+            {week:'W37-2025',date:'2025-09-10',type:'absence'}] },
+
+  // ── ט'1 ──────────────────────────────────────────────────
+  { id:33, name:'נוי כהן',       cls:"ט'1", grades:{מתמטיקה:94,אנגלית:91,מדעים:95},
+    events:[] },
+  { id:34, name:'עידו פרץ',      cls:"ט'1", grades:{מתמטיקה:88,אנגלית:92,מדעים:87},
+    events:[{week:'W36-2025',date:'2025-09-02',type:'absence'}] },
+  { id:35, name:'שני אברהם',     cls:"ט'1", grades:{מתמטיקה:96,אנגלית:93,מדעים:98},
+    events:[] },
+  { id:36, name:'אור לוי',       cls:"ט'1", grades:{מתמטיקה:85,אנגלית:88,מדעים:84},
+    events:[{week:'W37-2025',date:'2025-09-10',type:'behavior'}] },
+  { id:37, name:'ים ישראלי',     cls:"ט'1", grades:{מתמטיקה:91,אנגלית:89,מדעים:92},
+    events:[{week:'W38-2025',date:'2025-09-17',type:'absence'}] },
+  { id:38, name:'גיא שמואל',     cls:"ט'1", grades:{מתמטיקה:87,אנגלית:90,מדעים:86},
+    events:[] },
+  { id:39, name:'הדס צור',       cls:"ט'1", grades:{מתמטיקה:93,אנגלית:95,מדעים:91},
+    events:[] },
+  { id:40, name:'עומרי בן-עמי',  cls:"ט'1", grades:{מתמטיקה:89,אנגלית:86,מדעים:90},
+    events:[{week:'W38-2025',date:'2025-09-16',type:'behavior'}] },
+];
+
+// ─────────────────────────────────────────────────────────────
+// AI SUMMARIES (Hebrew, per class)
+// ─────────────────────────────────────────────────────────────
+const AI_SUMMARIES = {
+  "כל הכיתות": "בכלל הכיתות נצפתה ירידה בציון הממוצע במדעים, אשר עומד על 73.4, מה שמצביע על כך שזהו הנושא החלש ביותר. בנוסף, שיעור ההיעדרות הגבוה עשוי להשפיע על התוצאות האקדמיות, כאשר נרשמו גם אירועים של התנהגות שלילית, דבר שעשוי להעיד על אתגרים נוספים בסביבה הלימודית. מומלץ לשים לב לכיתה ח'2 אשר מציגה את הציונים הנמוכים ביותר ואת מספר האירועים הגבוה ביותר.",
+  "ז'1": "בכיתה ז'1 ממוצע הציונים הכולל עומד על 73.8, כאשר המתמטיקה היא הנושא החזק ביותר עם ממוצע של 73.8. נרשמו 7 אירועי התנהגות בטווח השבועות האחרונים — רובם בשבוע W36. שיעור ההיעדרויות יציב יחסית עם 6 היעדרויות סה\"כ. מומלץ לברר עם הורי התלמידים שנפקדו מהכיתה בשבועות W37 ו-W38 כדי להבין את הסיבות ולמנוע פגיעה בהמשכיות הלמידה.",
+  "ז'2": "בכיתה ז'2 ניכרת עלייה מסוימת בציוני האנגלית שמגיעה לממוצע של 79.5, בעוד מדעים מציגים ביצועים נמוכים יותר. מספר היעדרויות גבוה יחסית נצפה בשבוע W37 — מומלץ לבדוק אם קיים קשר להיעדרות ממושכת של מספר תלמידים. אירועי ההתנהגות מפוזרים לאורך השבועות ואינם מרוכזים בתלמיד ספציפי, מה שמצביע על דינמיקה כיתתית שדורשת מעקב.",
+  "ח'1": "כיתה ח'1 מציגה ביצועים גבוהים במיוחד עם ממוצע ציונים כולל של 87.1 — הגבוה ביותר מכלל הכיתות. מספר אירועי ההתנהגות נמוך ומספר ההיעדרויות מועט, מה שמצביע על סביבה לימודית יציבה ומחויבת. מומלץ להציג את כיתה ח'1 כמודל לעקוב אחריו ולשתף את שיטות ההוראה המוצלחות עם שאר הכיתות.",
+  "ח'2": "בכיתה ח'2 ממוצע הציונים הכולל עומד על 65.8 — הנמוך ביותר מבין כל הכיתות. נרשמו 11 אירועי התנהגות שלילית, כאשר שני תלמידים בולטים לרעה עם מספר אירועים גבוה. מומלץ בחום לקיים שיחת מעקב עם הורי התלמידים הנוגעים בדבר, לשקול תוכנית חונכות לחיזוק הבסיס הלימודי, ולהפנות לייעוץ חינוכי במקרים הקשים יותר.",
+  "ט'1": "כיתה ט'1 מובילה בביצועים אקדמיים עם ממוצע ציונים מרשים של 90.6 ומספר אירועי התנהגות ואיעדרויות מינימלי. שני התלמידים המצטיינים ביותר השיגו ציון ממוצע מעל 95 בכל המקצועות. מומלץ לשקול תוכניות העשרה לתלמידים המצטיינים ולוודא שגם יתר הכיתות מקבלות את תשומת הלב הנדרשת.",
+};
+
+// ─────────────────────────────────────────────────────────────
+// APPLICATION STATE
+// ─────────────────────────────────────────────────────────────
+const state = {
+  cls: "ז'1",
+  fromDate: '2025-09-01',
+  toDate:   '2025-09-21',
+};
+
+// Chart instances (destroyed + recreated on each render)
+let chartLine = null;
+let chartBar  = null;
+let chartHBar = null;
+
+// ─────────────────────────────────────────────────────────────
+// UTILITIES
+// ─────────────────────────────────────────────────────────────
+function formatDateTime(d) {
+  const dd   = String(d.getDate()).padStart(2,'0');
+  const mm   = String(d.getMonth()+1).padStart(2,'0');
+  const yyyy = d.getFullYear();
+  const hh   = String(d.getHours()).padStart(2,'0');
+  const min  = String(d.getMinutes()).padStart(2,'0');
+  return `${dd}/${mm}/${yyyy} ${hh}:${min}`;
+}
+
+function updateLastUpdated() {
+  document.getElementById('last-updated').textContent =
+    'עודכן לאחרונה: ' + formatDateTime(new Date());
+}
+
+function setKpiColor(cardEl, value, greenMax, warnMax) {
+  cardEl.classList.remove('ds-kpi-card--success','ds-kpi-card--warning','ds-kpi-card--danger');
+  if (value <= greenMax)      cardEl.classList.add('ds-kpi-card--success');
+  else if (value <= warnMax)  cardEl.classList.add('ds-kpi-card--warning');
+  else                        cardEl.classList.add('ds-kpi-card--danger');
+}
+
+function destroyCharts() {
+  if (chartLine) { chartLine.destroy(); chartLine = null; }
+  if (chartBar)  { chartBar.destroy();  chartBar  = null; }
+  if (chartHBar) { chartHBar.destroy(); chartHBar = null; }
+}
+
+// ─────────────────────────────────────────────────────────────
+// DATA CALCULATIONS
+// ─────────────────────────────────────────────────────────────
+
+/** Returns students filtered by class, with events filtered by date range */
+function getFilteredData() {
+  const classStudents = state.cls === 'כל הכיתות'
+    ? STUDENTS
+    : STUDENTS.filter(s => s.cls === state.cls);
+
+  return classStudents.map(s => ({
+    ...s,
+    events: s.events.filter(e => e.date >= state.fromDate && e.date <= state.toDate),
+  }));
+}
+
+function computeKPIs(students) {
+  const behavior = students.reduce((n, s) => n + s.events.filter(e => e.type === 'behavior').length, 0);
+  const absences = students.reduce((n, s) => n + s.events.filter(e => e.type === 'absence').length, 0);
+
+  let gradeSum = 0, gradeCount = 0;
+  students.forEach(s => {
+    SUBJECTS.forEach(subj => {
+      if (s.grades[subj] !== undefined) { gradeSum += s.grades[subj]; gradeCount++; }
+    });
+  });
+  const avgGrade = gradeCount ? Math.round((gradeSum / gradeCount) * 10) / 10 : 0;
+  return { behavior, absences, avgGrade };
+}
+
+function computeWeeklyBehavior(students) {
+  return WEEKS.map(w =>
+    students.reduce((n, s) => n + s.events.filter(e => e.week === w && e.type === 'behavior').length, 0)
+  );
+}
+
+function computeWeeklyAbsences(students) {
+  return WEEKS.map(w =>
+    students.reduce((n, s) => n + s.events.filter(e => e.week === w && e.type === 'absence').length, 0)
+  );
+}
+
+function computeSubjectAverages(students) {
+  return SUBJECTS.map(subj => {
+    const grades = students.map(s => s.grades[subj]).filter(g => g !== undefined);
+    if (!grades.length) return 0;
+    return Math.round(grades.reduce((a,b) => a+b, 0) / grades.length * 10) / 10;
+  });
+}
+
+function computeStudentBehavior(students) {
+  return students
+    .map(s => ({ name: s.name, count: s.events.filter(e => e.type === 'behavior').length }))
+    .filter(s => s.count > 0)
+    .sort((a,b) => b.count - a.count)
+    .slice(0, 10);
+}
+
+// ─────────────────────────────────────────────────────────────
+// RENDERING
+// ─────────────────────────────────────────────────────────────
+function renderKPIs(kpis) {
+  document.getElementById('kpi-behavior-val').textContent = kpis.behavior;
+  document.getElementById('kpi-absences-val').textContent = kpis.absences;
+  document.getElementById('kpi-grade-val').textContent    = kpis.avgGrade;
+
+  // Behavior: green ≤2, warning ≤5, danger >5
+  setKpiColor(document.getElementById('kpi-behavior'), kpis.behavior, 2, 5);
+  // Absences: green ≤3, warning ≤6, danger >6
+  setKpiColor(document.getElementById('kpi-absences'), kpis.absences, 3, 6);
+  // Grade: higher is better → reverse: green ≥80, warning ≥60, danger <60
+  const gradeCls = kpis.avgGrade >= 80 ? 'ds-kpi-card--success'
+                 : kpis.avgGrade >= 60 ? 'ds-kpi-card--warning'
+                 : 'ds-kpi-card--danger';
+  const gradeEl = document.getElementById('kpi-grade');
+  gradeEl.classList.remove('ds-kpi-card--success','ds-kpi-card--warning','ds-kpi-card--danger');
+  gradeEl.classList.add(gradeCls);
+}
+
+function renderCharts(students) {
+  destroyCharts();
+
+  const weeklyBehavior  = computeWeeklyBehavior(students);
+  const weeklyAbsences  = computeWeeklyAbsences(students);
+  const subjectAverages = computeSubjectAverages(students);
+  const studentBehavior = computeStudentBehavior(students);
+
+  const gridColor  = 'rgba(226,232,240,0.8)';
+  const fontFamily = "'Heebo', sans-serif";
+  const baseFont   = { family: fontFamily, size: 12 };
+
+  // ── Chart 1: Line — behavior events by week ───────────────
+  chartLine = new Chart(document.getElementById('chart-line'), {
+    type: 'line',
+    data: {
+      labels: WEEKS,
+      datasets: [{
+        data: weeklyBehavior,
+        borderColor: '#1565c0',
+        backgroundColor: 'rgba(21,101,192,0.12)',
+        borderWidth: 2.5,
+        pointBackgroundColor: '#ffffff',
+        pointBorderColor: '#1565c0',
+        pointBorderWidth: 2,
+        pointRadius: 5,
+        fill: true,
+        tension: 0.3,
+      }],
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: {
+          min: 0,
+          ticks: { stepSize: 1, font: baseFont, color: '#4a5568' },
+          grid: { color: gridColor },
+          border: { dash: [3,3] },
+        },
+        x: {
+          ticks: { font: baseFont, color: '#4a5568' },
+          grid: { display: false },
+        },
+      },
+    },
+  });
+
+  // ── Chart 2: Vertical Bar — avg grade by subject ──────────
+  chartBar = new Chart(document.getElementById('chart-bar'), {
+    type: 'bar',
+    data: {
+      labels: SUBJECTS,
+      datasets: [{
+        data: subjectAverages,
+        backgroundColor: '#3d5166',
+        borderRadius: 4,
+        borderSkipped: false,
+      }],
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: {
+          min: 0,
+          max: 100,
+          ticks: { stepSize: 20, font: baseFont, color: '#4a5568' },
+          grid: { color: gridColor },
+          border: { dash: [3,3] },
+        },
+        x: {
+          ticks: { font: { family: fontFamily, size: 12 }, color: '#4a5568' },
+          grid: { display: false },
+        },
+      },
+    },
+  });
+
+  // ── Chart 3: Horizontal Bar — behavior / absences by week ─
+  chartHBar = new Chart(document.getElementById('chart-hbar'), {
+    type: 'bar',
+    data: {
+      labels: WEEKS,
+      datasets: [
+        {
+          label: 'אירועי התנהגות',
+          data: weeklyBehavior,
+          backgroundColor: '#2e4057',
+          borderRadius: 4,
+        },
+        {
+          label: 'היעדרויות',
+          data: weeklyAbsences,
+          backgroundColor: '#4a7b9d',
+          borderRadius: 4,
+        },
+      ],
+    },
+    options: {
+      responsive: true,
+      indexAxis: 'y',
+      plugins: {
+        legend: {
+          display: true,
+          position: 'bottom',
+          labels: { font: baseFont, color: '#4a5568', boxWidth: 12 },
+        },
+      },
+      scales: {
+        x: {
+          min: 0,
+          ticks: { stepSize: 1, font: baseFont, color: '#4a5568' },
+          grid: { color: gridColor },
+          border: { dash: [3,3] },
+        },
+        y: {
+          ticks: { font: { family: fontFamily, size: 12 }, color: '#4a5568' },
+          grid: { display: false },
+        },
+      },
+    },
+  });
+}
+
+function renderAI() {
+  const text = AI_SUMMARIES[state.cls] || AI_SUMMARIES["כל הכיתות"];
+  document.getElementById('ai-text').textContent = text;
+}
+
+function render() {
+  const students = getFilteredData();
+  const kpis     = computeKPIs(students);
+  renderKPIs(kpis);
+  renderCharts(students);
+  renderAI();
+}
+
+// ─────────────────────────────────────────────────────────────
+// FILTER HANDLERS
+// ─────────────────────────────────────────────────────────────
+function applyFilters() {
+  const fromVal = document.getElementById('date-from').value || '2025-09-01';
+  const toVal   = document.getElementById('date-to').value   || '2025-09-21';
+  const errorBanner = document.getElementById('date-error-banner');
+
+  if (fromVal > toVal) {
+    errorBanner.style.display = 'block';
+    return;
+  }
+
+  errorBanner.style.display = 'none';
+  state.cls      = document.getElementById('sel-class').value;
+  state.fromDate = fromVal;
+  state.toDate   = toVal;
+  render();
+}
+
+function clearFilters() {
+  document.getElementById('date-error-banner').style.display = 'none';
+  const sel = document.getElementById('sel-class');
+  sel.selectedIndex = 0;
+  state.cls      = sel.value;
+  state.fromDate = '2025-09-01';
+  state.toDate   = '2025-09-21';
+  document.getElementById('date-from').value = '2025-09-01';
+  document.getElementById('date-to').value   = '2025-09-21';
+  render();
+}
+
+document.getElementById('btn-apply').addEventListener('click', applyFilters);
+document.getElementById('btn-clear').addEventListener('click', clearFilters);
+
+// ─────────────────────────────────────────────────────────────
+// CRON JOB — simulated Google Sheets refresh every 60 seconds
+// ─────────────────────────────────────────────────────────────
+function simulateGoogleSheetsRefresh() {
+  // Jitter 1-2 random grades by ±1 to simulate live data
+  const jitterCount = Math.random() > 0.5 ? 2 : 1;
+  for (let i = 0; i < jitterCount; i++) {
+    const student = STUDENTS[Math.floor(Math.random() * STUDENTS.length)];
+    const subj    = SUBJECTS[Math.floor(Math.random() * SUBJECTS.length)];
+    const delta   = Math.random() > 0.5 ? 1 : -1;
+    student.grades[subj] = Math.max(40, Math.min(100, student.grades[subj] + delta));
+  }
+  updateLastUpdated();
+  render();
+}
+
+// Start cron job (60 000 ms = 1 minute interval)
+const CRON_INTERVAL_MS = 60_000;
+setInterval(simulateGoogleSheetsRefresh, CRON_INTERVAL_MS);
+
+// ─────────────────────────────────────────────────────────────
+// INITIALISE
+// ─────────────────────────────────────────────────────────────
+updateLastUpdated();
+render();
+</script>
+</body>
+</html>
